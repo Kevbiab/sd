@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Complete Fairness Project Notebook</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #1e1e2e;
+    --surface: #24273a;
+    --surface2: #2a2d3e;
+    --border: #363a50;
+    --text: #cad3f5;
+    --text-dim: #8087a2;
+    --text-bright: #f4f4f5;
+    --accent: #8aadf4;
+    --green: #a6da95;
+    --yellow: #eed49f;
+    --red: #ed8796;
+    --pink: #f5bde6;
+    --teal: #8bd5ca;
+    --orange: #f5a97f;
+    --code-bg: #181926;
+    --md-bg: #1e1e2e;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  /* SIDEBAR */
+  #sidebar {
+    width: 260px;
+    min-width: 260px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    overflow-y: auto;
+    padding-bottom: 40px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  #sidebar-header {
+    padding: 20px 18px 16px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+    z-index: 10;
+  }
+
+  #sidebar-header h1 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  #sidebar-header p { font-size: 11px; color: var(--text-dim); margin-top: 3px; }
+
+  .nav-group { padding: 14px 18px 4px; }
+
+  .nav-group-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+
+  .nav-item {
+    display: block;
+    padding: 6px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-bottom: 1px;
+    border-left: 2px solid transparent;
+  }
+
+  .nav-item:hover { color: var(--text-bright); background: var(--surface2); }
+  .nav-item.active { color: var(--text-bright); background: var(--surface2); border-left-color: var(--accent); }
+
+  /* MAIN */
+  #main { flex: 1; overflow-y: auto; }
+
+  .section { display: none; padding: 40px 52px; max-width: 880px; }
+  .section.active { display: block; }
+
+  /* SECTION HEADER */
+  .section-header { margin-bottom: 32px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+
+  .section-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 3px;
+    display: inline-block;
+    margin-bottom: 10px;
+  }
+
+  .tag-setup { background: rgba(138,173,244,0.15); color: var(--accent); }
+  .tag-data { background: rgba(166,218,149,0.15); color: var(--green); }
+  .tag-train { background: rgba(238,212,159,0.15); color: var(--yellow); }
+  .tag-pre { background: rgba(245,169,127,0.15); color: var(--orange); }
+  .tag-post { background: rgba(237,135,150,0.15); color: var(--red); }
+  .tag-final { background: rgba(138,213,202,0.15); color: var(--teal); }
+
+  h2 { font-size: 22px; font-weight: 600; color: var(--text-bright); margin-bottom: 6px; }
+  h3 { font-size: 16px; font-weight: 600; color: var(--text-bright); margin: 32px 0 10px; }
+  h4 { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-dim); margin: 20px 0 8px; }
+  p { margin-bottom: 12px; line-height: 1.75; }
+
+  /* NOTEBOOK CELLS */
+  .nb-cell {
+    margin: 16px 0;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .nb-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .nb-header.code { color: var(--accent); }
+  .nb-header.markdown { color: var(--green); }
+  .nb-header.result { color: var(--yellow); }
+
+  .nb-body { padding: 16px 20px; }
+  .nb-body.code-body { background: var(--code-bg); padding: 16px 20px; }
+
+  pre {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.8;
+    overflow-x: auto;
+    color: var(--text);
+  }
+
+  .cm { color: #5b6078; font-style: italic; }
+  .ck { color: var(--pink); }
+  .cs { color: var(--green); }
+  .cf { color: var(--accent); }
+  .cn { color: var(--orange); }
+  .cd { color: var(--teal); }
+
+  /* EXPLAIN BOX */
+  .explain {
+    background: var(--surface2);
+    border-left: 3px solid var(--accent);
+    padding: 14px 18px;
+    margin: 10px 0 14px;
+    border-radius: 0 5px 5px 0;
+    font-size: 13.5px;
+  }
+
+  .explain.green { border-left-color: var(--green); }
+  .explain.yellow { border-left-color: var(--yellow); }
+  .explain.red { border-left-color: var(--red); }
+  .explain.orange { border-left-color: var(--orange); }
+  .explain.teal { border-left-color: var(--teal); }
+
+  .explain-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+
+  /* ALERT */
+  .alert {
+    padding: 12px 16px;
+    border-radius: 5px;
+    margin: 12px 0;
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+
+  .alert-blue { background: rgba(138,173,244,0.08); border: 1px solid rgba(138,173,244,0.25); }
+  .alert-green { background: rgba(166,218,149,0.08); border: 1px solid rgba(166,218,149,0.25); }
+  .alert-yellow { background: rgba(238,212,159,0.08); border: 1px solid rgba(238,212,159,0.25); }
+  .alert-red { background: rgba(237,135,150,0.08); border: 1px solid rgba(237,135,150,0.25); }
+
+  /* HOME */
+  .home-wrap { padding: 48px 52px; max-width: 880px; }
+  .home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 28px; }
+
+  .home-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 18px 20px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .home-card:hover { border-color: var(--accent); }
+  .home-card h3 { font-size: 13px; margin: 0 0 5px; }
+  .home-card p { font-size: 12px; color: var(--text-dim); margin: 0; }
+
+  /* PIPELINE */
+  .pipeline {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 16px 0;
+  }
+
+  .pl-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .pl-row:last-child { border-bottom: none; }
+
+  .pl-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    min-width: 24px;
+    padding-top: 2px;
+  }
+
+  .pl-content h4 { margin: 0 0 3px; font-size: 13px; color: var(--text-bright); text-transform: none; letter-spacing: 0; }
+  .pl-content p { margin: 0; font-size: 12.5px; color: var(--text-dim); }
+
+  .done { color: var(--green) !important; }
+  .todo { color: var(--yellow) !important; }
+
+  /* RESULT TABLE */
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 12.5px; }
+  th { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+
+  code { font-family: 'JetBrains Mono', monospace; font-size: 12px; background: var(--surface2); padding: 1px 5px; border-radius: 3px; color: var(--accent); }
+</style>
+</head>
+<body>
+
+<nav id="sidebar">
+  <div id="sidebar-header">
+    <h1>Fairness Project</h1>
+    <p>Complete notebook guide</p>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-title">Overview</div>
+    <a class="nav-item active" onclick="show('home')">Project map</a>
+    <a class="nav-item" onclick="show('plan')">Revised pipeline</a>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-title">✅ Already Done</div>
+    <a class="nav-item" onclick="show('done')">What you have so far</a>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-title">Section 4 — Baseline</div>
+    <a class="nav-item" onclick="show('s4a')">4a. Set baseline weights</a>
+    <a class="nav-item" onclick="show('s4b')">4b. Train the model</a>
+    <a class="nav-item" onclick="show('s4c')">4c. Get predictions</a>
+    <a class="nav-item" onclick="show('s4d')">4d. Load preds + measure bias</a>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-title">Section 5 — Pre-processing</div>
+    <a class="nav-item" onclick="show('s5a')">5a. Build AIF360 dataset</a>
+    <a class="nav-item" onclick="show('s5b')">5b. Reweighing by gender</a>
+    <a class="nav-item" onclick="show('s5c')">5c. Reweighing by view position</a>
+    <a class="nav-item" onclick="show('s5d')">5d. Pre-processing comparison</a>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-title">Section 6 — Post-processing</div>
+    <a class="nav-item" onclick="show('s6a')">6a. Build prediction object</a>
+    <a class="nav-item" onclick="show('s6b')">6b. RejectOptionClassification</a>
+    <a class="nav-item" onclick="show('s6c')">6c. CalibratedEqOdds</a>
+    <a class="nav-item" onclick="show('s6d')">6d. Combination RW + ROC</a>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-title">Section 7 — Final</div>
+    <a class="nav-item" onclick="show('s7')">Final comparison + conclusion</a>
+  </div>
+</nav>
+
+<div id="main">
+
+<!-- HOME -->
+<div id="home" class="section active" style="padding:0; max-width:none; display:block;">
+  <div class="home-wrap">
+    <div class="section-tag tag-setup">Complete Project Guide</div>
+    <h2>Fairness AI — Full Notebook</h2>
+    <p style="color:var(--text-dim); margin-top:8px;">Every cell, every concept, every result explained. Use the sidebar to jump to any section.</p>
+
+    <div class="alert alert-green" style="margin-top:20px;">
+      <strong>Good news:</strong> Nothing you built is wasted. Your cleaning, univariate analysis, bivariate analysis, and disparate impact on raw data — all of it stays. The only thing that changes is order: you now train the baseline model right after the data analysis, THEN do pre/post processing.
+    </div>
+
+    <div class="home-grid">
+      <div class="home-card" onclick="show('plan')">
+        <h3 style="color:var(--accent)">Revised Pipeline</h3>
+        <p>What changed and why, mapped to your teacher's instructions</p>
+      </div>
+      <div class="home-card" onclick="show('done')">
+        <h3 style="color:var(--green)">What You Have So Far</h3>
+        <p>Cells 0–11 reviewed and confirmed correct</p>
+      </div>
+      <div class="home-card" onclick="show('s4a')">
+        <h3 style="color:var(--yellow)">Start Here — Baseline Training</h3>
+        <p>Set weights=1.0, train, predict, measure. This is next.</p>
+      </div>
+      <div class="home-card" onclick="show('s5a')">
+        <h3 style="color:var(--orange)">Pre-processing</h3>
+        <p>Reweighing by gender and view position</p>
+      </div>
+      <div class="home-card" onclick="show('s6a')">
+        <h3 style="color:var(--red)">Post-processing</h3>
+        <p>ROC, CalibratedEqOdds, and the combination</p>
+      </div>
+      <div class="home-card" onclick="show('s7')">
+        <h3 style="color:var(--teal)">Final Comparison</h3>
+        <p>All experiments in one table + conclusion</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PLAN -->
+<div id="plan" class="section">
+  <div class="section-header">
+    <div class="section-tag tag-setup">Revised Plan</div>
+    <h2>What the Teacher Said and What It Means</h2>
+  </div>
+
+  <p>Your teacher said: <em>"Clean data → Train the model → Identify biases from training → Pre/post processing."</em></p>
+
+  <div class="explain yellow">
+    <div class="explain-label">The key insight</div>
+    <p style="margin:0;">There are TWO types of bias: bias in the raw data (what you already measured), and bias in the model's predictions (what the model actually does). The teacher wants you to measure BOTH. Your data analysis showed bias in the labels. The baseline training will show what the model learned from those labels and whether it made things worse.</p>
+  </div>
+
+  <h3>Revised pipeline — complete</h3>
+  <div class="pipeline">
+    <div class="pl-row"><div class="pl-num done">✅</div><div class="pl-content"><h4 class="done">Setup</h4><p>Drive mount, unzip, install, imports, get_metrics</p></div></div>
+    <div class="pl-row"><div class="pl-num done">✅</div><div class="pl-content"><h4 class="done">Introduction</h4><p>Context, plan, sensitive attributes, key functions</p></div></div>
+    <div class="pl-row"><div class="pl-num done">✅</div><div class="pl-content"><h4 class="done">Data Preparation</h4><p>Clean, create binary columns, save CSV</p></div></div>
+    <div class="pl-row"><div class="pl-num done">✅</div><div class="pl-content"><h4 class="done">Data Analysis</h4><p>Univariate + bivariate + disparate impact on raw data</p></div></div>
+    <div class="pl-row"><div class="pl-num todo">→</div><div class="pl-content"><h4 class="todo">Baseline Training</h4><p>Weights=1.0 → train_classifier → pred_classifier → get_metrics on predictions → identify model bias</p></div></div>
+    <div class="pl-row"><div class="pl-num todo">→</div><div class="pl-content"><h4 class="todo">Pre-processing</h4><p>Reweighing gender → train → predict → measure. Reweighing view position → train → predict → measure. Compare.</p></div></div>
+    <div class="pl-row"><div class="pl-num todo">→</div><div class="pl-content"><h4 class="todo">Post-processing</h4><p>ROC on baseline. CalibratedEqOdds on baseline. ROC on reweighed predictions. Compare.</p></div></div>
+    <div class="pl-row"><div class="pl-num todo">→</div><div class="pl-content"><h4 class="todo">Final Comparison + Conclusion</h4><p>All experiments in one table. Analysis. Recommendation.</p></div></div>
+  </div>
+</div>
+
+<!-- DONE -->
+<div id="done" class="section">
+  <div class="section-header">
+    <div class="section-tag tag-data">Already Done</div>
+    <h2>What You Have So Far — Review</h2>
+  </div>
+
+  <div class="alert alert-green">Your notebook cells 0–11 plus the data analysis section are correct. Here is a quick summary of each so you know nothing is missing.
+  </div>
+
+  <table>
+    <tr><th>Cell</th><th>What it does</th><th>Status</th></tr>
+    <tr><td>Drive mount</td><td>Connects Colab to Google Drive</td><td style="color:var(--green)">✅ Good</td></tr>
+    <tr><td>sys.path + drive_module_path</td><td>Lets Python find train_classifieur.py</td><td style="color:var(--green)">✅ Good</td></tr>
+    <tr><td>Unzip</td><td>Extracts metadata.zip to /content/DATA/</td><td style="color:var(--green)">✅ Good</td></tr>
+    <tr><td>pip install</td><td>Installs all required libraries</td><td style="color:var(--green)">✅ Good</td></tr>
+    <tr><td>Imports</td><td>Loads all libraries into memory</td><td style="color:var(--green)">✅ Good</td></tr>
+    <tr><td>get_metrics()</td><td>Core fairness measurement function from TD1</td><td style="color:var(--green)">✅ Good</td></tr>
+    <tr><td>Load + clean data</td><td>Reads CSV, drops empty column, creates binary columns</td><td style="color:var(--green)">✅ Good</td></tr>
+    <tr><td>Univariate analysis</td><td>Gender, age group, view position distributions</td><td style="color:var(--green)">✅ Good</td></tr>
+    <tr><td>Bivariate analysis</td><td>Gender/age/viewpos vs Has_Finding + proxy check</td><td style="color:var(--green)">✅ Good</td></tr>
+    <tr><td>Disparate impact raw data</td><td>Gender=1.045, Age=0.978, ViewPos=1.291</td><td style="color:var(--green)">✅ Good</td></tr>
+  </table>
+
+  <div class="explain teal">
+    <div class="explain-label">One thing to update</div>
+    <p style="margin:0;">Your observation text cells after the bivariate analysis — update them with the actual numbers you got. For example: "View Position shows the strongest bias with a disparate impact ratio of 1.291, meaning AP patients are diagnosed sick at a significantly different rate than PA patients." The teacher reads these cells and grades you on the interpretation.</p>
+  </div>
+</div>
+
+<!-- S4A -->
+<div id="s4a" class="section">
+  <div class="section-header">
+    <div class="section-tag tag-train">Section 4a</div>
+    <h2>Baseline — Setting Uniform Weights</h2>
+  </div>
+
+  <p>Before training anything, we need to make sure the WEIGHTS column in metadata.csv is set to 1.0 for every patient. This is the baseline — no fairness correction, every patient counts equally.</p>
+
+  <div class="explain yellow">
+    <div class="explain-label">Why baseline first</div>
+    <p style="margin:0;">Without a baseline you have nothing to compare against. If you apply Reweighing and get a disparate impact of 0.95, is that good or bad? You only know if you have the baseline number. The baseline is the "before" photo. Everything else is the "after."</p>
+  </div>
+
+  <div class="nb-cell">
+    <div class="nb-header markdown">📝 Markdown cell</div>
+    <div class="nb-body">
+<pre>## Section 4: Baseline Training
+
+Before applying any fairness correction, we train a model with no modifications.
+Every patient has equal weight (1.0) — the model learns purely from the raw data.
+
+This gives us our reference point. We measure:
+- How accurate the model is (balanced accuracy)
+- How fair the model is (disparate impact, bias amplification)
+
+Everything else will be compared against this baseline.</pre>
+    </div>
+  </div>
+
+  <div class="nb-cell">
+    <div class="nb-header code">▶ Code cell — set baseline weights</div>
+    <div class="nb-body code-body">
+<pre><span class="cm"># Set all weights to 1.0 — no fairness correction</span>
+<span class="cm"># This means every patient is equally important during training</span>
+df[<span class="cs">"WEIGHTS"</span>] = <span class="cn">1.0</span>
+
+<span class="cm"># Save back to the CSV file</span>
+<span class="cm"># IMPORTANT: train_classifier reads from this file, not from df in memory</span>
+df.to_csv(<span class="cs">"/content/DATA/metadata.csv"</span>, index=<span class="cd">False</span>)
+
+print(<span class="cs">"Baseline weights set. All weights = 1.0"</span>)
+print(<span class="cs">f"Weights check: min={df['WEIGHTS'].min()}, max={df['WEIGHTS'].max()}, mean={df['WEIGHTS'].mean()}"</span>)
+<span class="cm"># Expected output: min=1.0, max=1.0, mean=1.0</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- S4B -->
+<div id="s4b" class="section">
+  <div class="section-header">
+    <div class="section-tag tag-train">Section 4b</div>
+    <h2>Baseline — Training the Model</h2>
+  </div>
+
+  <div class="alert alert-yellow">
+    <strong>Before running this cell:</strong> Make sure you selected a GPU runtime in Colab. Runtime → Change runtime type → GPU. Without GPU this takes hours instead of minutes.
+  </div>
+
+  <div class="explain">
+    <div class="explain-label">What train_classifier does here</div>
+    <p style="margin:0;">It reads your X-ray images from <code>/content/DATA/train/</code> and <code>/content/DATA/valid/</code>. It reads the WEIGHTS column from metadata.csv (all 1.0 right now). It trains ResNet18 for up to 25 rounds. After each round it checks itself on the validation images. It saves the best version it found and returns the path to that file. This takes 10–20 minutes.</p>
+  </div>
+
+  <div class="nb-cell">
+    <div class="nb-header markdown">📝 Markdown cell</div>
+    <div class="nb-body">
+<pre>### Experiment 1: Baseline (no fairness correction)
+
+We train ResNet18 with uniform weights (all = 1.0).
+The model learns from the raw data without any bias correction.
+This is our reference point for all comparisons.</pre>
+    </div>
+  </div>
+
+  <div class="nb-cell">
+    <div class="nb-header code">▶ Code cell — train baseline (~10-20 min)</div>
+    <div class="nb-body code-body">
+<pre><span class="ck">from</span> datetime <span class="ck">import</span> datetime
+
+<span class="cm"># Create a unique folder name for this experiment using timestamp</span>
+<span class="cm"># This prevents overwriting results from other experiments</span>
+BASELINE_LOGDIR = drive_module_path + <span class="cs">"/expe_log/baseline"</span>
+
+print(<span class="cs">"Starting baseline training..."</span>)
+print(<span class="cs">f"Results will be saved to: {BASELINE_LOGDIR}"</span>)
+
+<span class="cm"># Train the model</span>
+<span class="cm"># logdir = where to save the model checkpoint and logs</span>
+<span class="cm"># datadir = where the images are (must have train/ and valid/ subfolders)</span>
+<span class="cm"># csv = your metadata file with WEIGHTS column</span>
+<span class="cm"># weights_col = name of the weights column</span>
+ckpt_path_baseline, ckpt_score_baseline = train_classifier(
+    logdir=BASELINE_LOGDIR,
+    datadir=<span class="cs">"/content/DATA/"</span>,
+    csv=<span class="cs">"/content/DATA/metadata.csv"</span>,
+    weights_col=<span class="cs">"WEIGHTS"</span>
+)
+
+print(<span class="cs">f"\nTraining complete!"</span>)
+print(<span class="cs">f"Best model saved at: {ckpt_path_baseline}"</span>)
+print(<span class="cs">f"Best validation score: {ckpt_score_baseline:.4f}"</span>)
+
+<span class="cm"># SAVE THIS PATH — you will need it for pred_classifier</span>
+<span class="cm"># Also save to a file as backup in case of disconnection</span>
+<span class="ck">import</span> os
+os.makedirs(BASELINE_LOGDIR, exist_ok=<span class="cd">True</span>)
+<span class="ck">with</span> open(BASELINE_LOGDIR + <span class="cs">"/checkpoint_path.txt"</span>, <span class="cs">"w"</span>) <span class="ck">as</span> f:
+    f.write(ckpt_path_baseline)
+print(<span class="cs">"Checkpoint path saved to file as backup."</span>)</pre>
+    </div>
+  </div>
+
+  <div class="explain green">
+    <div class="explain-label">If you get disconnected during training</div>
+    <p style="margin:0;">Colab disconnects sometimes. If it happens during training: reconnect, re-run the setup cells (Drive mount, imports, etc.). Then check if the checkpoint file exists: <code>!ls {BASELINE_LOGDIR}</code>. If you see a <code>.ckpt</code> file, training completed and was saved to Drive. Read the path back with <code>open(BASELINE_LOGDIR + "/checkpoint_path.txt").read()</code>.</p>
+  </div>
+</div>
+
+<!-- S4C -->
+<div id="s4c" class="section">
+  <div class="section-header">
+    <div class="section-tag tag-train">Section 4c</div>
+    <h2>Baseline — Getting Predictions</h2>
+  </div>
+
+  <div class="explain">
+    <div class="explain-label">What pred_classifier does here</div>
+    <p style="margin:0;">It loads the trained model from the checkpoint file. It runs every X-ray image through the model. For each image it saves: what the model predicted ("sain" or "malade"), what the real answer was, and the raw confidence scores (logits). The output is a new CSV file called preds.csv. This file is what you use for all your fairness analysis.</p>
+  </div>
+
+  <div class="nb-cell">
+    <div class="nb-header code">▶ Code cell — get predictions</div>
+    <div class="nb-body code-body">
+<pre><span class="cm"># Where to save the predictions</span>
+BASELINE_PREDS = BASELINE_LOGDIR + <span class="cs">"/preds.csv"</span>
+
+print(<span class="cs">"Generating predictions from baseline model..."</span>)
+
+pred_classifier(
+    datadir=<span class="cs">"/content/DATA/"</span>,
+    csv_in=<span class="cs">"/content/DATA/metadata.csv"</span>,   <span class="cm"># metadata with patient info</span>
+    csv_out=BASELINE_PREDS,                    <span class="cm"># where to save the predictions</span>
+    ckpt_path=ckpt_path_baseline               <span class="cm"># the model we just trained</span>
+)
+
+print(<span class="cs">f"\nPredictions saved to: {BASELINE_PREDS}"</span>)
+
+<span class="cm"># Quick look at what preds.csv contains</span>
+preds_baseline = pd.read_csv(BASELINE_PREDS)
+print(<span class="cs">f"\nShape: {preds_baseline.shape}"</span>)
+print(<span class="cs">f"Columns: {preds_baseline.columns.tolist()}"</span>)
+print(<span class="cs">"\nFirst 3 rows:"</span>)
+preds_baseline.head(<span class="cn">3</span>)</pre>
+    </div>
+  </div>
+
+  <div class="explain yellow">
+    <div class="explain-label">What you will see in preds.csv</div>
+    <p style="margin:0;">The file has all the original columns from metadata.csv plus new ones: <code>preds</code> (what the model predicted: "sain" or "malade"), <code>labels</code> (the real answer), <code>preds_logit0</code> and <code>preds_logit1</code> (the raw confidence scores). The logit columns are needed for post-processing later.</p>
+  </div>
+</div>
+
+<!-- S4D -->
+<div id="s4d" class="section">
+  <div class="section-header">
+    <div class="section-tag tag-train">Section 4d</div>
+    <h2>Baseline — Measuring Bias in the Model</h2>
+  </div>
+
+  <p>This is the core of what the teacher asked for: identifying bias from the training. You now have predictions — you can measure whether the model treats men and women differently, whether it makes more mistakes for certain groups.</p>
+
+  <div class="explain red">
+    <div class="explain-label">Critical conversion step</div>
+    <p style="margin:0;">The preds column contains "sain" (healthy) and "malade" (sick). But get_metrics() needs numbers: 0 and 1. You need to convert before calling get_metrics. "malade" → 1, "sain" → 0. Same for the labels column.</p>
+  </div>
+
+  <div class="nb-cell">
+    <div class="nb-header markdown">📝 Markdown cell</div>
+    <div class="nb-body">
+<pre>### Measuring Fairness of the Baseline Model
+
+We now measure whether the model treats different groups equally.
+We compare:
+- What the model predicted (preds column)
+- What was really true (labels column)
+- Across different groups (gender, age, view position)
+
+The key metric is **df_bias_amplification**: did the model make the
+bias WORSE than it already was in the raw data?
+If positive → the model amplified the bias. Bad.
+If negative → the model actually reduced the bias. Good.</pre>
+    </div>
+  </div>
+
+  <div class="nb-cell">
+    <div class="nb-header code">▶ Code cell — load preds and prepare for fairness measurement</div>
+    <div class="nb-body code-body">
+<pre><span class="cm"># Load the predictions</span>
+preds_baseline = pd.read_csv(BASELINE_PREDS)
+
+<span class="cm"># Convert "malade"/"sain" text to 1/0 numbers</span>
+<span class="cm"># get_metrics() needs numbers, not text</span>
+preds_baseline[<span class="cs">"y_true"</span>] = (preds_baseline[<span class="cs">"labels"</span>] == <span class="cs">"malade"</span>).astype(int)
+preds_baseline[<span class="cs">"y_pred"</span>] = (preds_baseline[<span class="cs">"preds"</span>] == <span class="cs">"malade"</span>).astype(int)
+
+<span class="cm"># We also need the sensitive attributes</span>
+<span class="cm"># Merge with original df to get Gender_binary, Age_group, ViewPos_binary</span>
+preds_baseline = preds_baseline.merge(
+    df[[<span class="cs">"Image Index"</span>, <span class="cs">"Gender_binary"</span>, <span class="cs">"Age_group"</span>, <span class="cs">"ViewPos_binary"</span>]],
+    on=<span class="cs">"Image Index"</span>
+)
+
+print(<span class="cs">"Conversion check:"</span>)
+print(preds_baseline[[<span class="cs">"labels"</span>, <span class="cs">"y_true"</span>, <span class="cs">"preds"</span>, <span class="cs">"y_pred"</span>]].head(<span class="cn">5</span>))
+print(<span class="cs">f"\nTotal predictions: {len(preds_baseline)}"</span>)
+print(<span class="cs">f"Actually sick (y_true=1): {preds_baseline['y_true'].sum()}"</span>)
+print(<span class="cs">f"Predicted sick (y_pred=1): {preds_baseline['y_pred'].sum()}"</span>)</pre>
+    </div>
+  </div>
+
+  <div class="nb-cell">
+    <div class="nb-header code">▶ Code cell — measure fairness by gender</div>
+    <div class="nb-body code-body">
+<pre><span class="cm"># Measure fairness of baseline model predictions by GENDER</span>
+print(<span class="cs">"=== BASELINE MODEL — GENDER FAIRNESS ==="</span>)
+metrics_baseline_gender = get_metrics(
+    y_true=preds_baseline[<span class="cs">"y_true"</span>],
+    y_pred=preds_baseline[<span class="cs">"y_pred"</span>],
+    prot_attr=preds_baseline[<span class="cs">"Gender_binary"</span>],  <span class="cm"># 0=Female, 1=Male</span>
+    priv_group=<span class="cn">1</span>,                                <span class="cm"># Males are the "privileged" group</span>
+    pos_label=<span class="cn">1</span>                                   <span class="cm"># 1 = sick = positive outcome</span>
+)
+<span class="ck">for</span> k, v <span class="ck">in</span> metrics_baseline_gender.items():
+    print(<span class="cs">f"  {k}: {v:.4f}"</span> <span class="ck">if</span> v <span class="ck">is not</span> <span class="cd">None</span> <span class="ck">else</span> <span class="cs">f"  {k}: None"</span>)
+
+<span class="cm"># Store for comparison table later</span>
+metrics_baseline_gender[<span class="cs">"experiment"</span>] = <span class="cs">"Baseline"</span>
+metrics_baseline_gender[<span class="cs">"sensitive_attr"</span>] = <span class="cs">"Gender"</span></pre>
+    </div>
+  </div>
+
+  <div class="nb-cell">
+    <div class="nb-header code">▶ Code cell — measure fairness by view position</div>
+    <div class="nb-body code-body">
+<pre><span class="cm"># Measure fairness by VIEW POSITION (strongest bias we found)</span>
+print(<span class="cs">"=== BASELINE MODEL — VIEW POSITION FAIRNESS ==="</span>)
+metrics_baseline_view = get_metrics(
+    y_true=preds_baseline[<span class="cs">"y_true"</span>],
+    y_pred=preds_baseline[<span class="cs">"y_pred"</span>],
+    prot_attr=preds_baseline[<span class="cs">"ViewPos_binary"</span>],  <span class="cm"># 0=AP, 1=PA</span>
+    priv_group=<span class="cn">1</span>,
+    pos_label=<span class="cn">1</span>
+)
+<span class="ck">for</span> k, v <span class="ck">in</span> metrics_baseline_view.items():
+    print(<span class="cs">f"  {k}: {v:.4f}"</span> <span class="ck">if</span> v <span class="ck">is not</span> <span class="cd">None</span> <span class="ck">else</span> <span class="cs">f"  {k}: None"</span>)</pre>
+    </div>
+  </div>
+
+  <div class="nb-cell">
+    <div class="nb-header markdown">📝 Markdown cell — write this AFTER seeing your results</div>
+    <div class="nb-body">
+<pre>### Baseline Model — Fairness Analysis
+
+**Balanced accuracy**: [fill in from your results]
+The model correctly classifies X% of patients on average.
+
+**Disparate impact ratio (Gender)**: [fill in]
+A value [above/below] 1.0 means [men/women] are more likely
+to be predicted sick by the model.
+
+**df_bias_amplification (Gender)**: [fill in]
+[Positive = model made gender bias WORSE than it was in raw data]
+[Negative = model actually reduced gender bias]
+
+**View Position bias**: [fill in and comment]
+Recall from data analysis: view position had the highest raw bias (1.291).
+The model [amplified/reduced] this.
+
+**Key finding**: The baseline model [does/does not] amplify the biases
+present in the raw data. This motivates the use of fairness methods.</pre>
+    </div>
+  </div>
+</div>
+
+<!-- S5A -->
+<div id="s5a" class="section">
+  <div class="section-header">
+    <div class="section-tag tag-pre">Section 5a</div>
+    <h2>Pre-processing — Building the AIF360 Dataset</h2>
+  </div>
+
+  <p>Before you can use Reweighing, you need to put your data into AIF360's special format. AIF360 is the fairness library. It has its own way of storing datasets that lets it compute bias correction methods automatically.</p>
+
+  <div class="explain orange">
+    <div class="explain-label">BinaryLabelDataset — what it is</div>
+    <p style="margin:0;">A BinaryLabelDataset is just a wrapper around your pandas table. You tell it: which column is the outcome (Has_Finding), which column is the sensitive attribute (Gender_binary), and which value means "positive outcome" (1 = sick). It stores all this in a format that Reweighing can read and modify.</p>
+  </div>
+
+  <div class="nb-cell">
+    <div class="nb-header markdown">📝 Markdown cell</div>
+    <div class="nb-body">
+<pre>## Section 5: Pre-processing — Reweighing
+
+Pre-processing means modifying the training data BEFORE the model learns.
+We use a technique called Reweighing.
+
+**What Reweighing does**: It does not change the images or the labels.
+It adds an importance score (weight) to each patient row.
+Patients from underrepresented combinations get a higher weight —
+the model pays more attention to them during training.
+
+We try two versions:
+1. Reweighing by Gender
+2. Reweighing by View Position</pre>
+    </div>
+  </div>
+
+  <div class="nb-cell">
+    <div class="nb-header code">▶ Code cell — build AIF360 datasets</div>
+    <div class="nb-body code-body">
+<pre><span class="ck">from</span> aif360.datasets <span class="ck">import</span> BinaryLabelDataset
+<span class="ck">from</span> aif360.algorithms.preprocessing <span class="ck">import</span> Reweighing
+
+<span class="cm"># ── AIF360 dataset for GENDER analysis ─────────────────────────────────</span>
+<span class="cm"># We only include the columns AIF360 needs: outcome + sensitive attribute</span>
+aif_dataset_gender = BinaryLabelDataset(
+    df=df[[<span class="cs">"Has_Finding"</span>, <span class="cs">"Gender_binary"</span>]].copy(),
+    label_names=[<span class="cs">"Has_Finding"</span>],          <span class="cm"># this is what we are predicting</span>
+    protected_attribute_names=[<span class="cs">"Gender_binary"</span>],  <span class="cm"># this is the group attribute</span>
+    favorable_label=<span class="cn">1</span>,                    <span class="cm"># 1 = sick = the outcome we study</span>
+    unfavorable_label=<span class="cn">0</span>
+)
+
+<span class="cm"># Define which group is disadvantaged and which is advantaged</span>
+<span class="cm"># Disadvantaged = gets worse outcomes historically</span>
+unprivileged_gender = [{<span class="cs">"Gender_binary"</span>: <span class="cn">0</span>}]   <span class="cm"># Females</span>
+privileged_gender   = [{<span class="cs">"Gender_binary"</span>: <span class="cn">1</span>}]   <span class="cm"># Males</span>
+
+<span class="cm"># ── AIF360 dataset for VIEW POSITION analysis ───────────────────────────</span>
+aif_dataset_view = BinaryLabelDataset(
+    df=df[[<span class="cs">"Has_Finding"</span>, <span class="cs">"ViewPos_binary"</span>]].copy(),
+    label_names=[<span class="cs">"Has_Finding"</span>],
+    protected_attribute_names=[<span class="cs">"ViewPos_binary"</span>],
+    favorable_label=<span class="cn">1</span>,
+    unfavorable_label=<span class="cn">0</span>
+)
+
+unprivileged_view = [{<span class="cs">"ViewPos_binary"</span>: <span class="cn">0</span>}]   <span class="cm"># AP scans</span>
+privileged_view   = [{<span class="cs">"ViewPos_binary"</span>: <span class="cn">1</span>}]   <span class="cm"># PA scans</span>
+
+print(<span class="cs">"AIF360 datasets created successfully."</span>)
+print(<span class="cs">f"Gender dataset: {len(aif_dataset_gender.features)} patients"</span>)
+print(<span class="cs">f"View position dataset: {len(aif_dataset_view.features)} patients"</span>)</pre>
+    </div>
+  </div>
+</div>
+
+<!-- S5B -->
+<div id="s5b" class="section">
+  <div class="section-header">
+    <div class="section-tag tag-pre">Section 5b</div>
+    <h2>Pre-processing — Reweighing by Gender</h2>
+  </div>
+
+  <div class="explain orange">
+    <div class="explain-label">What Reweighing computes</div>
+    <p style="margin:0;">Reweighing looks at four combinations: Male+Sick, Male+Healthy, Female+Sick, Female+Healthy. It counts how many patients are in each combination. If Female+Sick is underrepresented (fewer than expected if gender and disease were independent), it gives those patients a higher weight. The model will then see them more often during training, compensating for the imbalance.</p>
+  </div>
+
+  <div class="nb-cell">
+    <div class="nb-header code">▶ Code cell — compute Reweighing by gender</div>
+    <div class="nb-body code-body">
+<pre><span class="cm"># ── EXPERIMENT 2: Reweighing by Gender ─────────────────────────────────</span>
+
+RW_gender = Reweighing(
+    unprivileged_groups=unprivileged_gender,
+    privileged_groups=privileged_gender
+)
+
+<span class="cm"># fit() = analyze the data, compute what weights are needed</span>
+RW_gender.fit(aif_dataset_gender)
+
+<span class="cm"># transform() = apply the computed weights to the dataset</span>
+dataset_rw_gender = RW_gender.transform(aif_dataset_gender)
+
+<span class="cm"># Extract the new weights and put them in our main dataframe</span>
+df[<span class="cs">"WEIGHTS"</span>] = dataset_rw_gender.instance_weights
+
+<span class="cm"># Look at what the weights look like by group</span>
+print(<span class="cs">"Average weight by gender and outcome:"</span>)
+print(df.groupby([<span class="cs">"Patient Gender"</span>, <span class="cs">"Has_Finding"</span>])[<span class="cs">"WEIGHTS"</span>].mean().round(<span class="cn">4</span>))
+<span class="cm"># You should see: the underrepresented group gets higher weights</span>
+
+<span class="cm"># Save to CSV for training</span>
+RW_GENDER_CSV = <span class="cs">"/content/DATA/metadata_rw_gender.csv"</span>
+df.to_csv(RW_GENDER_CSV, index=<span class="cd">False</span>)
+print(<span class="cs">f"\nSaved to: {RW_GENDER_CSV}"</span>)</pre>
+    </div>
+  </div>
+
+  <div class="nb-cell">
+    <div class="nb-header code">▶ Code cell — train with gender weights (~10-20 min)</div>
+    <div class="nb-body code-body">
+<pre>RW_GENDER_LOGDIR = drive_module_path + <span class="cs">"/expe_log/rw_gender"</span>
+RW_GENDER_PREDS  = RW_GENDER_LOGDIR + <span class="cs">"/preds.csv"</span>
+
+print(<span class="cs">"Training with Reweighing by Gender..."</span>)
+ckpt_path_rw_gender, ckpt_score_rw_gender = train_classifier(
+    logdir=RW_GENDER_LOGDIR,
+    datadir=<span class="cs">"/content/DATA/"</span>,
+    csv=RW_GENDER_CSV,
+    weights_col=<span class="cs">"WEIGHTS"</span>
+)
+print(<span class="cs">f"Done. Score: {ckpt_score_rw_gender:.4f}"</span>)
+
+<span class="cm"># Save checkpoint path</span>
+<span class="ck">with</span> open(RW_GENDER_LOGDIR + <span class="cs">"/checkpoint_path.txt"</span>, <span class="cs">"w"</span>) <span class="ck">as</span> f:
+    f.write(ckpt_path_rw_gender)</pre>
+    </div>
+  </div>
+
+  <div class="nb-cell">
+    <div class="nb-header code">▶ Code cell — predict and measure</div>
+    <div class="nb-body code-body">
+<pre>pred_classifier(
+    datadir=<span class="cs">"/content/DATA/"</span>,
+    csv_in=RW_GENDER_CSV,
+    csv_out=RW_GENDER_PREDS,
+    ckpt_path=ckpt_path_rw_gender
+)
+
+<span class="cm"># Load and convert predictions</span>
+preds_rw_gender = pd.read_csv(RW_GENDER_PREDS)
+preds_rw_gender[<span class="cs">"y_true"</span>] = (preds_rw_gender[<span class="cs">"labels"</span>] == <span class="cs">"malade"</span>).astype(int)
+preds_rw_gender[<span class="cs">"y_pred"</span>] = (preds_rw_gender[<span class="cs">"preds"</span>]  == <span class="cs">"malade"</span>).astype(int)
+preds_rw_gender = preds_rw_gender.merge(
+    df[[<span class="cs">"Image Index"</span>, <span class="cs">"Gender_binary"</span>, <span class="cs">"ViewPos_binary"</span>]], on=<span class="cs">"Image Index"</span>)
+
+<span class="cm"># Measure fairness</span>
+print(<span class="cs">"=== REWEIGHING GENDER — FAIRNESS METRICS ==="</span>)
+metrics_rw_gender = get_metrics(
+    y_true=preds_rw_gender[<span class="cs">"y_true"</span>],
+    y_pred=preds_rw_gender[<span class="cs">"y_pred"</span>],
+    prot_attr=preds_rw_gender[<span class="cs">"Gender_binary"</span>],
+    priv_group=<span class="cn">1</span>, pos_label=<span class="cn">1</span>
+)
+metrics_rw_gender[<span class="cs">"experiment"</span>] = <span class="cs">"RW Gender"</span>
+<span class="ck">for</span> k, v <span class="ck">in</span> metrics_rw_gender.items():
+    <span class="ck">if</span> k != <span class="cs">"experiment"</span>:
+        print(<span class="cs">f"  {k}: {v:.4f}"</span> <span class="ck">if</span> v <span class="ck">is not</span> <span class="cd">None</span> <span class="ck">else</span> <span class="cs">f"  {k}: None"</span>)</pre>
+    </div>
+  </div>
+</div>
+
+<!-- S5C -->
+<div id="s5c" class="section">
+  <div class="section-header">
+    <div class="section-tag tag-pre">Section 5c</div>
+    <h2>Pre-processing — Reweighing by View Position</h2>
+  </div>
+
+  <p>View Position had the highest bias in the raw data (disparate impact = 1.291). We now apply Reweighing using View Position as the sensitive attribute instead of gender.</p>
+
+  <div class="nb-cell">
+    <div class="nb-header code">▶ Code cell — Reweighing by View Position</div>
+    <div class="nb-body code-body">
+<pre><span class="cm"># ── EXPERIMENT 3: Reweighing by View Position ──────────────────────────</span>
+
+RW_view = Reweighing(
+    unprivileged_groups=unprivileged_view,
+    privileged_groups=privileged_view
+)
+RW_view.fit(aif_dataset_view)
+dataset_rw_view = RW_view.transform(aif_dataset_view)
+
+df[<span class="cs">"WEIGHTS"</span>] = dataset_rw_view.instance_weights
+
+print(<span class="cs">"Average weight by view position and outcome:"</span>)
+print(df.groupby([<span class="cs">"View Position"</span>, <span class="cs">"Has_Finding"</span>])[<span class="cs">"WEIGHTS"</span>].mean().round(<span class="cn">4</span>))
+
+RW_VIEW_CSV    = <span class="cs">"/content/DATA/metadata_rw_view.csv"</span>
+RW_VIEW_LOGDIR = drive_module_path + <span class="cs">"/expe_log/rw_view"</span>
+RW_VIEW_PREDS  = RW_VIEW_LOGDIR + <span class="cs">"/preds.csv"</span>
+
+df.to_csv(RW_VIEW_CSV, index=<span class="cd">False</span>)
+print(<span class="cs">f"Saved to: {RW_VIEW_CSV}"</span>)</pre>
+    </div>
+  </div>
+
+  <div class="nb-cell">
+    <div class="nb-header code">▶ Code cell — train and predict (~10-20 min)</div>
+    <div class="nb-body code-body">
+<pre>ckpt_path_rw_view, ckpt_score_rw_view = train_classifier(
+    logdir=RW_VIEW_LOGDIR,
+    datadir=<span class="cs">"/content/DATA/"</span>,
+    csv=RW_VIEW_CSV,
+    weights_col=<span class="cs">"WEIGHTS"</span>
+)
+<span class="ck">with</span> open(RW_VIEW_LOGDIR + <span class="cs">"/checkpoint_path.txt"</span>, <span class="cs">"w"</span>) <span class="ck">as</span> f:
+    f.write(ckpt_path_rw_view)
+
+pred_classifier(
+    datadir=<span class="cs">"/content/DATA/"</span>,
+    csv_in=RW_VIEW_CSV,
+    csv_out=RW_VIEW_PREDS,
+    ckpt_path=ckpt_path_rw_view
+)
+
+preds_rw_view = pd.read_csv(RW_VIEW_PREDS)
+preds_rw_view[<span class="cs">"y_true"</span>] = (preds_rw_view[<span class="cs">"labels"</span>] == <span class="cs">"malade"</span>).astype(int)
+preds_rw_view[<span class="cs">"y_pred"</span>] = (preds_rw_view[<span class="cs">"preds"</span>]  == <span class="cs">"malade"</span>).astype(int)
+preds_rw_view = preds_rw_view.merge(
+    df[[<span class="cs">"Image Index"</span>, <span class="cs">"Gender_binary"</span>, <span class="cs">"ViewPos_binary"</span>]], on=<span class="cs">"Image Index"</span>)
+
+print(<span class="cs">"=== REWEIGHING VIEW POSITION — FAIRNESS METRICS ==="</span>)
+metrics_rw_view = get_metrics(
+    y_true=preds_rw_view[<span class="cs">"y_true"</span>],
+    y_pred=preds_rw_view[<span class="cs">"y_pred"</span>],
+    prot_attr=preds_rw_view[<span class="cs">"ViewPos_binary"</span>],
+    priv_group=<span class="cn">1</span>, pos_label=<span class="cn">1</span>
+)
+metrics_rw_view[<span class="cs">"experiment"</span>] = <span class="cs">"RW ViewPosition"</span>
+<span class="ck">for</span> k, v <span class="ck">in</span> metrics_rw_view.items():
+    <span class="ck">if</span> k != <span class="cs">"experiment"</span>:
+        print(<span class="cs">f"  {k}: {v:.4f}"</span> <span class="ck">if</span> v <span class="ck">is not</span> <span class="cd">None</span> <span class="ck">else</span> <span class="cs">f"  {k}: None"</span>)</pre>
+    </div>
+  </div>
+</div>
+
+<!-- S5D -->
+<div id="s5d" class="section">
+  <div class="section-header">
+    <div class="section-tag tag-pre">Section 5d</div>
+    <h2>Pre-processing — Comparison Table</h2>
+  </div>
+
+  <div class="nb-cell">
+    <div class="nb-header code">▶ Code cell — compare all pre-processing experiments</div>
+    <div class="nb-body code-body">
+<pre><span class="cm"># Build comparison table for all pre-processing experiments</span>
+preproc_results = [
+    metrics_baseline_gender,
+    metrics_rw_gender,
+    metrics_rw_view
+]
+
+cols = [<span class="cs">"experiment"</span>, <span class="cs">"balanced_accuracy_score"</span>,
+        <span class="cs">"disparate_impact_ratio"</span>, <span class="cs">"statistical_parity_difference"</span>,
+        <span class="cs">"df_bias_amplification"</span>]
+
+preproc_df = pd.DataFrame(preproc_results)[cols]
+preproc_df = preproc_df.round(<span class="cn">4</span>)
+
+print(<span class="cs">"=== PRE-PROCESSING COMPARISON TABLE ==="</span>)
+print(preproc_df.to_string(index=<span class="cd">False</span>))
+
+<span class="cm"># Visual comparison</span>
+fig = px.bar(
+    preproc_df,
+    x=<span class="cs">"experiment"</span>,
+    y=<span class="cs">"disparate_impact_ratio"</span>,
+    title=<span class="cs">"Disparate Impact Ratio — Pre-processing Experiments"</span>,
+    color=<span class="cs">"experiment"</span>
+)
+fig.add_hline(y=<span class="cn">1.0</span>, line_dash=<span class="cs">"dash"</span>, line_color=<span class="cs">"white"</span>,
+              annotation_text=<span class="cs">"Perfect fairness = 1.0"</span>)
+fig.show()</pre>
+    </div>
+  </div>
+
+  <div class="nb-cell">
+    <div class="nb-header markdown">📝 Markdown cell — fill in after seeing results</div>
+    <div class="nb-body">
+<pre>### Pre-processing Results — Analysis
+
+**Baseline**: balanced accuracy = [X], disparate impact = [Y],
+bias amplification = [Z]
+
+**Reweighing by Gender**: [describe what changed compared to baseline.
+Did disparate impact get closer to 1.0? Did accuracy drop?]
+
+**Reweighing by View Position**: [same analysis]
+
+**Best pre-processing method**: [which one performed best and why]
+
+**Key observation**: Reweighing [did/did not] significantly reduce bias
+because [reason based on your actual numbers]. The accuracy tradeoff
+was [acceptable/significant] — [X% change in balanced accuracy].</pre>
+    </div>
+  </div>
+</div>
+
+<!-- S6A -->
+<div id="s6a" class="section">
+  <div class="section-header">
+    <div class="section-tag tag-post">Section 6a</div>
+    <h2>Post-processing — Building the Prediction Object</h2>
+  </div>
+
+  <p>Post-processing methods do not change the training data or the model. They correct the predictions AFTER the model has already made them. They need the predictions in AIF360 format, not just a CSV file.</p>
+
+  <div class="explain red">
+    <div class="explain-label">Why AIF360 format is needed for post-processing</div>
+    <p style="margin:0;">The post-processing methods (ROC, CalibratedEqOdds) need to know: the real labels, the predicted labels, the confidence scores (logits), and the sensitive attribute — all in one object. They also need to know which group is privileged and which is not. The BinaryLabelDataset object stores all of this together.</p>
+  </div>
+
+  <div class="nb-cell">
+    <div class="nb-header markdown">📝 Markdown cell</div>
+    <div class="nb-body">
+<pre>## Section 6: Post-processing
+
+Post-processing corrects predictions AFTER the model has already made them.
+No retraining is needed. We take the predictions and adjust them.
+
+Two methods:
+
+**RejectOptionClassification (ROC)**: For borderline predictions
+(where the model is barely sure), gives the benefit of the doubt
+to the disadvantaged group. Uncertain female patients are more likely
+to be flipped to "sick" to compensate for systematic underdiagnosis.
+
+**CalibratedEqOddsPostprocessing**: Adjusts decision thresholds
+per group to equalize the false negative rate — the rate of sick
+patients who are wrongly predicted as healthy. Critical in medicine.</pre>
+    </div>
+  </div>
+
+  <div class="nb-cell">
+    <div class="nb-header code">▶ Code cell — build AIF360 prediction objects</div>
+    <div class="nb-body code-body">
+<pre><span class="ck">from</span> aif360.algorithms.postprocessing.reject_option_classification <span class="ck">import</span> RejectOptionClassification
+<span class="ck">from</span> aif360.algorithms.postprocessing.calibrated_eq_odds_postprocessing <span class="ck">import</span> CalibratedEqOddsPostprocessing
+
+<span class="cm"># Build AIF360 ground truth dataset (the real labels)</span>
+aif_val_gender = BinaryLabelDataset(
+    df=df[[<span class="cs">"Has_Finding"</span>, <span class="cs">"Gender_binary"</span>]].copy(),
+    label_names=[<span class="cs">"Has_Finding"</span>],
+    protected_attribute_names=[<span class="cs">"Gender_binary"</span>],
+    favorable_label=<span class="cn">1</span>, unfavorable_label=<span class="cn">0</span>
+)
+
+<span class="cm"># Build AIF360 prediction object from baseline preds</span>
+<span class="cm"># This is a copy of the ground truth but with predicted labels + scores</span>
+df_val_pred_baseline = aif_val_gender.copy(deepcopy=<span class="cd">True</span>)
+
+<span class="cm"># Replace labels with what the model predicted</span>
+df_val_pred_baseline.labels = preds_baseline[<span class="cs">"y_pred"</span>].values.reshape(-<span class="cn">1</span>, <span class="cn">1</span>)
+
+<span class="cm"># Add the logit scores — post-processing needs confidence, not just 0/1</span>
+<span class="cm"># preds_logit1 = confidence score for "malade" (sick)</span>
+<span class="cm"># We use this as the probability that the patient is sick</span>
+df_val_pred_baseline.scores = preds_baseline[<span class="cs">"preds_logit1"</span>].values.reshape(-<span class="cn">1</span>, <span class="cn">1</span>)
+
+print(<span class="cs">"Prediction objects built."</span>)
+print(<span class="cs">f"Labels shape: {df_val_pred_baseline.labels.shape}"</span>)
+print(<span class="cs">f"Scores shape: {df_val_pred_baseline.scores.shape}"</span>)</pre>
+    </div>
+  </div>
+</div>
+
+<!-- S6B -->
+<div id="s6b" class="section">
+  <div class="section-header">
+    <div class="section-tag tag-post">Section 6b</div>
+    <h2>Post-processing — RejectOptionClassification</h2>
+  </div>
+
+  <div class="explain red">
+    <div class="explain-label">How ROC works in plain words</div>
+    <p style="margin:0;">The model outputs a score between 0 and 1 for each patient. Score 0.9 = very confident this person is sick. Score 0.1 = very confident they are healthy. Score 0.48 = barely confident — right on the fence. ROC identifies those borderline cases (near 0.5) and for those specific patients, gives the advantage to the disadvantaged group. If a female patient has score 0.48, ROC flips it to "sick." If a male patient has score 0.52, ROC leaves it as "sick." This partially corrects the systematic underdiagnosis of women.</p>
+  </div>
+
+  <div class="nb-cell">
+    <div class="nb-header code">▶ Code cell — ROC on baseline predictions</div>
+    <div class="nb-body code-body">
+<pre><span class="cm"># ── EXPERIMENT 4: Baseline + ROC ───────────────────────────────────────</span>
+
+ROC = RejectOptionClassification(
+    unprivileged_groups=unprivileged_gender,
+    privileged_groups=privileged_gender,
+    low_class_thresh=<span class="cn">0.01</span>,   <span class="cm"># minimum threshold to test</span>
+    high_class_thresh=<span class="cn">0.99</span>,  <span class="cm"># maximum threshold to test</span>
+    num_class_thresh=<span class="cn">100</span>,    <span class="cm"># how many thresholds to try</span>
+    num_ROC_margin=<span class="cn">50</span>,       <span class="cm"># how many margin sizes to try</span>
+    metric_name=<span class="cs">"Statistical parity difference"</span>,
+    metric_ub=<span class="cn">0.05</span>,          <span class="cm"># upper bound: within 5% of fair</span>
+    metric_lb=-<span class="cn">0.05</span>         <span class="cm"># lower bound</span>
+)
+
+<span class="cm"># fit() = ROC analyzes the predictions and finds the best correction</span>
+ROC = ROC.fit(aif_val_gender, df_val_pred_baseline)
+print(<span class="cs">f"Best threshold found: {ROC.classification_threshold:.4f}"</span>)
+print(<span class="cs">f"Best margin: {ROC.ROC_margin:.4f}"</span>)
+
+<span class="cm"># predict() = applies the correction to the predictions</span>
+df_roc_corrected = ROC.predict(df_val_pred_baseline)
+
+<span class="cm"># Measure fairness AFTER correction</span>
+print(<span class="cs">"\n=== BASELINE + ROC — FAIRNESS METRICS ==="</span>)
+metrics_roc = get_metrics(
+    y_true=preds_baseline[<span class="cs">"y_true"</span>].values,
+    y_pred=df_roc_corrected.labels[:, <span class="cn">0</span>],
+    prot_attr=preds_baseline[<span class="cs">"Gender_binary"</span>].values,
+    priv_group=<span class="cn">1</span>, pos_label=<span class="cn">1</span>
+)
+metrics_roc[<span class="cs">"experiment"</span>] = <span class="cs">"Baseline + ROC"</span>
+<span class="ck">for</span> k, v <span class="ck">in</span> metrics_roc.items():
+    <span class="ck">if</span> k != <span class="cs">"experiment"</span>:
+        print(<span class="cs">f"  {k}: {v:.4f}"</span> <span class="ck">if</span> v <span class="ck">is not</span> <span class="cd">None</span> <span class="ck">else</span> <span class="cs">f"  {k}: None"</span>)</pre>
+    </div>
+  </div>
+</div>
+
+<!-- S6C -->
+<div id="s6c" class="section">
+  <div class="section-header">
+    <div class="section-tag tag-post">Section 6c</div>
+    <h2>Post-processing — CalibratedEqOdds</h2>
+  </div>
+
+  <div class="explain red">
+    <div class="explain-label">How CalibratedEqOdds works in plain words</div>
+    <p style="margin:0;"><strong>False negative</strong> = the model says "healthy" but the person is actually sick. This is the most dangerous error in medicine — a sick person goes undiagnosed and untreated. CalibratedEqOdds with <code>cost_constraint="fnr"</code> adjusts the decision threshold separately for each group to make the false negative rate equal across groups. If the model misses 30% of sick women but only 20% of sick men, this method brings both closer to the same rate.</p>
+  </div>
+
+  <div class="nb-cell">
+    <div class="nb-header code">▶ Code cell — CalibratedEqOdds on baseline</div>
+    <div class="nb-body code-body">
+<pre><span class="cm"># ── EXPERIMENT 5: Baseline + CalibratedEqOdds ──────────────────────────</span>
+
+cpp = CalibratedEqOddsPostprocessing(
+    privileged_groups=privileged_gender,
+    unprivileged_groups=unprivileged_gender,
+    cost_constraint=<span class="cs">"fnr"</span>,  <span class="cm"># fnr = equalize false negative rates</span>
+    <span class="cm"># This is critical for medicine: don't miss sick patients</span>
+    <span class="cm"># at different rates for different groups</span>
+    seed=<span class="cn">42</span>
+)
+
+cpp = cpp.fit(aif_val_gender, df_val_pred_baseline)
+df_ceq_corrected = cpp.predict(df_val_pred_baseline)
+
+print(<span class="cs">"=== BASELINE + CALIBRATED EQ ODDS — FAIRNESS METRICS ==="</span>)
+metrics_ceq = get_metrics(
+    y_true=preds_baseline[<span class="cs">"y_true"</span>].values,
+    y_pred=df_ceq_corrected.labels[:, <span class="cn">0</span>],
+    prot_attr=preds_baseline[<span class="cs">"Gender_binary"</span>].values,
+    priv_group=<span class="cn">1</span>, pos_label=<span class="cn">1</span>
+)
+metrics_ceq[<span class="cs">"experiment"</span>] = <span class="cs">"Baseline + CalibratedEqOdds"</span>
+<span class="ck">for</span> k, v <span class="ck">in</span> metrics_ceq.items():
+    <span class="ck">if</span> k != <span class="cs">"experiment"</span>:
+        print(<span class="cs">f"  {k}: {v:.4f}"</span> <span class="ck">if</span> v <span class="ck">is not</span> <span class="cd">None</span> <span class="ck">else</span> <span class="cs">f"  {k}: None"</span>)</pre>
+    </div>
+  </div>
+</div>
+
+<!-- S6D -->
+<div id="s6d" class="section">
+  <div class="section-header">
+    <div class="section-tag tag-post">Section 6d</div>
+    <h2>Post-processing — Combination: Reweighing + ROC</h2>
+  </div>
+
+  <p>The teacher explicitly asks for combinations of pre and post processing. Here we apply ROC on top of the predictions from the Reweighed model. Pre-processing makes the model learn more fairly. Post-processing corrects any remaining bias in the final predictions. Two layers of defense.</p>
+
+  <div class="nb-cell">
+    <div class="nb-header code">▶ Code cell — build prediction object for RW model</div>
+    <div class="nb-body code-body">
+<pre><span class="cm"># Build prediction object for the Reweighing Gender model</span>
+df_val_pred_rw_gender = aif_val_gender.copy(deepcopy=<span class="cd">True</span>)
+df_val_pred_rw_gender.labels = preds_rw_gender[<span class="cs">"y_pred"</span>].values.reshape(-<span class="cn">1</span>, <span class="cn">1</span>)
+df_val_pred_rw_gender.scores = preds_rw_gender[<span class="cs">"preds_logit1"</span>].values.reshape(-<span class="cn">1</span>, <span class="cn">1</span>)
+
+<span class="cm"># ── EXPERIMENT 6: Reweighing Gender + ROC ──────────────────────────────</span>
+ROC_rw = ROC.fit(aif_val_gender, df_val_pred_rw_gender)
+df_roc_rw_corrected = ROC_rw.predict(df_val_pred_rw_gender)
+
+print(<span class="cs">"=== RW GENDER + ROC — FAIRNESS METRICS ==="</span>)
+metrics_roc_rw = get_metrics(
+    y_true=preds_rw_gender[<span class="cs">"y_true"</span>].values,
+    y_pred=df_roc_rw_corrected.labels[:, <span class="cn">0</span>],
+    prot_attr=preds_rw_gender[<span class="cs">"Gender_binary"</span>].values,
+    priv_group=<span class="cn">1</span>, pos_label=<span class="cn">1</span>
+)
+metrics_roc_rw[<span class="cs">"experiment"</span>] = <span class="cs">"RW Gender + ROC"</span>
+<span class="ck">for</span> k, v <span class="ck">in</span> metrics_roc_rw.items():
+    <span class="ck">if</span> k != <span class="cs">"experiment"</span>:
+        print(<span class="cs">f"  {k}: {v:.4f}"</span> <span class="ck">if</span> v <span class="ck">is not</span> <span class="cd">None</span> <span class="ck">else</span> <span class="cs">f"  {k}: None"</span>)</pre>
+    </div>
+  </div>
+</div>
+
+<!-- S7 -->
+<div id="s7" class="section">
+  <div class="section-header">
+    <div class="section-tag tag-final">Section 7</div>
+    <h2>Final Comparison and Conclusion</h2>
+  </div>
+
+  <div class="nb-cell">
+    <div class="nb-header code">▶ Code cell — final comparison table</div>
+    <div class="nb-body code-body">
+<pre><span class="cm"># Combine ALL experiments into one comparison table</span>
+all_experiments = [
+    metrics_baseline_gender,
+    metrics_rw_gender,
+    metrics_rw_view,
+    metrics_roc,
+    metrics_ceq,
+    metrics_roc_rw
+]
+
+cols = [<span class="cs">"experiment"</span>, <span class="cs">"balanced_accuracy_score"</span>,
+        <span class="cs">"disparate_impact_ratio"</span>, <span class="cs">"statistical_parity_difference"</span>,
+        <span class="cs">"equal_opportunity_difference"</span>, <span class="cs">"df_bias_amplification"</span>]
+
+final_df = pd.DataFrame(all_experiments)[cols].round(<span class="cn">4</span>)
+
+print(<span class="cs">"====== FINAL COMPARISON TABLE ======"</span>)
+print(final_df.to_string(index=<span class="cd">False</span>))
+
+<span class="cm"># Visual: accuracy vs fairness tradeoff</span>
+fig = px.scatter(
+    final_df,
+    x=<span class="cs">"balanced_accuracy_score"</span>,
+    y=<span class="cs">"disparate_impact_ratio"</span>,
+    text=<span class="cs">"experiment"</span>,
+    title=<span class="cs">"Accuracy vs Fairness — All Experiments"</span>,
+    size=[<span class="cn">20</span>]*len(final_df)
+)
+fig.add_hline(y=<span class="cn">1.0</span>, line_dash=<span class="cs">"dash"</span>, line_color=<span class="cs">"green"</span>,
+              annotation_text=<span class="cs">"Perfect fairness"</span>)
+fig.update_traces(textposition=<span class="cs">"top center"</span>)
+fig.show()
+<span class="cm"># Best experiment = top right dot (high accuracy + disparate impact near 1.0)</span></pre>
+    </div>
+  </div>
+
+  <div class="nb-cell">
+    <div class="nb-header markdown">📝 Markdown cell — Analysis (worth 3 points)</div>
+    <div class="nb-body">
+<pre>## Analysis
+
+### What the data told us (before training)
+The raw data showed mild gender bias (disparate impact = 1.045) but
+significant view position bias (disparate impact = 1.291). AP scans
+are more likely to be labeled sick than PA scans — not necessarily
+because those patients are sicker, but because AP scans are taken
+for patients who cannot stand (already more ill).
+
+### What the baseline model did
+The baseline model achieved [X] balanced accuracy.
+Its disparate impact for gender was [Y].
+The df_bias_amplification of [Z] means the model
+[amplified / reduced] the bias present in the raw data.
+
+### Effect of pre-processing
+Reweighing by Gender [improved / did not significantly improve]
+the disparate impact from [baseline value] to [new value].
+The accuracy [changed by X%].
+
+Reweighing by View Position had [stronger / weaker] effect,
+moving the disparate impact to [value].
+
+### Effect of post-processing
+ROC brought the disparate impact to [value] at a cost of [X%] accuracy.
+CalibratedEqOdds achieved [value], specifically reducing the false
+negative rate disparity which is critical in a medical context.
+
+### Best combination
+The combination [RW Gender + ROC] achieved [best values].
+This shows that pre and post processing are complementary:
+pre-processing makes the model learn more fairly,
+post-processing corrects remaining prediction bias.
+
+### The tradeoff
+Every fairness improvement came at some cost to accuracy.
+The question is whether the tradeoff is acceptable.
+In a medical diagnostic context, reducing the false negative
+rate disparity is more important than maximizing raw accuracy —
+missing a sick patient is more dangerous than a false alarm.</pre>
+    </div>
+  </div>
+
+  <div class="nb-cell">
+    <div class="nb-header markdown">📝 Markdown cell — Conclusion (1 point)</div>
+    <div class="nb-body">
+<pre>## Conclusion
+
+In this project we studied the fairness of a ResNet18 model trained
+to classify chest X-rays as sick or healthy.
+
+**What we found in the data**: The most significant bias was in
+View Position (disparate impact = 1.291). Gender bias was mild (1.045).
+These biases exist in the raw labels before any model is trained —
+they reflect historical patterns in medical diagnosis.
+
+**What the model did with this bias**: The baseline model achieved
+[X] balanced accuracy. The df_bias_amplification score of [Z]
+indicates the model [amplified / reduced] the existing bias.
+
+**What worked best**: Among all methods tested, [method X] achieved
+the best balance between performance and fairness. The combination
+of [Reweighing + ROC] demonstrated that combining pre and post
+processing provides complementary benefits.
+
+**Recommendation**: In a real medical diagnostic system, we would
+prioritize reducing the false negative rate disparity. A patient
+wrongly told they are healthy when they are sick is at serious risk.
+We recommend deploying [method X] with ongoing monitoring of
+fairness metrics per demographic group.
+
+**Limitation**: Our dataset contains [5624] patients which is
+relatively small for a deep learning model. More data, especially
+for underrepresented groups, would likely improve both performance
+and the effectiveness of bias mitigation.</pre>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.section').forEach(s => {
+    s.classList.remove('active');
+    s.style.display = 'none';
+  });
+  const t = document.getElementById(id);
+  if (t) { t.classList.add('active'); t.style.display = 'block'; }
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes(`'${id}'`)) n.classList.add('active');
+  });
+  document.getElementById('main').scrollTop = 0;
+}
+show('home');
+</script>
+</body>
+</html>
